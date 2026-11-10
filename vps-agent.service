@@ -1,0 +1,16 @@
+[Unit]
+Description=⚡ VPS Agent Nim (Watchdog & Fleet Sentinel Orchestrator)
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/vps-agent-nim
+ExecStart=/opt/vps-agent-nim/vps-agent-linux-nim
+Restart=always
+RestartSec=5s
+LimitNOFILE=65535
+Environment="AGENT_PORT=8095"
+
+[Install]
+WantedBy=multi-user.target

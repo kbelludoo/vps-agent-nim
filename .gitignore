@@ -1,0 +1,10 @@
+# Binaries
+vps-agent-linux-nim
+*.exe
+*.o
+*.a
+nimcache/
+
+# Secrets
+.secrets.json
+.env
