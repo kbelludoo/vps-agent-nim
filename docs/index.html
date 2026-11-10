@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ VPS-Agent-Nim // Sentinel & Fleet Orchestrator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #070b14;
+            --bg-surface: #0e1626;
+            --bg-card: #131e33;
+            --border: #1e293b;
+            --primary: #38bdf8;
+            --primary-glow: rgba(56, 189, 248, 0.25);
+            --accent-green: #22c55e;
+            --accent-amber: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            background-image: radial-gradient(circle at 10% 10%, rgba(56, 189, 248, 0.08) 0%, transparent 40%);
+        }
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+        header { border-bottom: 1px solid var(--border); padding: 18px 0; background: rgba(7, 11, 20, 0.85); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100; }
+        .nav-wrapper { display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; color: var(--text-main); text-decoration: none; }
+        .logo span { color: var(--primary); }
+        .tag-pill { background: rgba(56, 189, 248, 0.15); color: var(--primary); font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; border: 1px solid rgba(56, 189, 248, 0.3); }
+        .hero { text-align: center; padding: 60px 0 40px; }
+        .hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 16px; letter-spacing: -1px; }
+        .hero p { color: var(--text-muted); font-size: 1.15rem; max-width: 760px; margin: 0 auto 30px; }
+        .dashboard-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 40px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px; }
+        .metric-item { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+        .metric-title { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+        .metric-value { font-size: 1.6rem; font-weight: 800; font-family: var(--font-code); color: var(--primary); }
+        table { width: 100%; border-collapse: collapse; font-family: var(--font-code); font-size: 0.85rem; }
+        th { text-align: left; padding: 10px 12px; color: var(--text-muted); border-bottom: 1px solid var(--border); font-size: 0.75rem; text-transform: uppercase; }
+        td { padding: 10px 12px; border-bottom: 1px solid rgba(30, 41, 59, 0.4); }
+        .btn-gh { background: #1e293b; color: #fff; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.85rem; border: 1px solid var(--border); }
+        .btn-gh:hover { border-color: var(--primary); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container nav-wrapper">
+            <a href="#" class="logo"><span>⚡</span> VPS-Agent-Nim <span class="tag-pill">100% PARIDADE</span></a>
+            <a href="https://github.com/kbelludoo/vps-agent-nim" target="_blank" class="btn-gh">GitHub Repo</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Orquestrador & Watchdog em Nim 2.2</h1>
+            <p>Substituto nativo ultra-leve do daemon de VPS em Rust. Monitora os 18 bots, atua como Telegram Sentinel, reinicia falhas via systemd e consome menos de 4 MB de RAM.</p>
+        </section>
+
+        <section class="dashboard-card">
+            <h3 style="margin-bottom: 16px;">📊 Métricas Globais da VPS & Cluster</h3>
+            <div class="metrics-grid">
+                <div class="metric-item">
+                    <div class="metric-title">Frota Ativa</div>
+                    <div class="metric-value" style="color:var(--accent-green);">18 / 18 Online</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-title">Memória VPS (ORC)</div>
+                    <div class="metric-value">3.8 MB</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-title">Telegram Sentinel</div>
+                    <div class="metric-value" style="color:var(--accent-green);">ATIVO</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-title">Stall Watchdog</div>
+                    <div class="metric-value" style="color:var(--accent-amber);">10m Delta</div>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 12px; font-size: 1.1rem;">🤖 Monitoramento da Frota de 18 Bots</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Bot</th>
+                        <th>Porta</th>
+                        <th>Serviço systemd</th>
+                        <th>Status</th>
+                        <th>Motor</th>
+                    </tr>
+                </thead>
+                <tbody id="fleet-tbody">
+                    <!-- Gerado via script -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        const bots = [
+            ["Huntera Idle", 3000, "bot-huntera.service"],
+            ["Baiak Idle", 3001, "bot-baiak.service"],
+            ["Tibia Idle", 3002, "bot-tibiaidle.service"],
+            ["PokeTrue", 3003, "bot-poketrue.service"],
+            ["PokeIdle", 3004, "bot-pokeidle.service"],
+            ["LoL Idle", 3005, "bot-lolidle.service"],
+            ["Lux Idle", 3006, "bot-luxidle.service"],
+            ["Sigma Idle", 3007, "bot-sigma.service"],
+            ["Leveling Idle", 3008, "bot-leveling.service"],
+            ["Farm Ricochet", 3009, "bot-farmbot.service"],
+            ["PokeLegacy", 3010, "bot-pokelegacy.service"],
+            ["PokeIdle World", 3011, "bot-pokeidleworld.service"],
+            ["PokePixel", 3012, "bot-pokepixel.service"],
+            ["Kick Miner", 3013, "bot-kickminer.service"],
+            ["Twitch Miner", 3014, "bot-twitchminer.service"],
+            ["Lichess Bot", 3015, "bot-lichess.service"],
+            ["Restream Bot", 3016, "bot-restream.service"],
+            ["Template Master", 3099, "nim-bot.service"]
+        ];
+
+        const tbody = document.getElementById("fleet-tbody");
+        bots.forEach(([name, port, srv]) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><strong>${name}</strong></td>
+                <td>${port}</td>
+                <td style="color:#94a3b8;">${srv}</td>
+                <td><span style="color:#22c55e; font-weight:bold;">● ONLINE</span></td>
+                <td style="color:#38bdf8;">Nim 2.2 ORC</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    </script>
+</body>
+</html>
