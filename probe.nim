@@ -42,7 +42,6 @@ proc newBotFleetProber*(): BotFleetProber =
     BotProbe(id: "farmbot", name: "🌾 Farm Ricochet", port: 3013, url: "http://127.0.0.1:3013/api/status", serviceName: "farmbot.service", checkStall: false),
     BotProbe(id: "poketrue", name: "⚡ PokeTrue", port: 3014, url: "http://127.0.0.1:3014/api/status", serviceName: "poketrue.service", checkStall: true),
     BotProbe(id: "pokepixel", name: "🎮 PokePixel", port: 3015, url: "http://127.0.0.1:3015/api/status", serviceName: "pokepixel.service", checkStall: false),
-    BotProbe(id: "lichess", name: "♟️ Lichess Bot", port: 3016, url: "http://127.0.0.1:3016/api/status", serviceName: "lichess-bot.service", checkStall: false),
     BotProbe(id: "manafoot", name: "⚽ ManaFoot Online", port: 3017, url: "http://127.0.0.1:3017/api/status", serviceName: "manafoot-bot.service", checkStall: false),
     BotProbe(id: "valoridle", name: "⚡ Valor Idle", port: 3099, url: "http://127.0.0.1:3099/api/status", serviceName: "valor-idle-bot.service", checkStall: false),
     BotProbe(id: "baiak", name: "🔥 Baiak Idle", port: 8090, url: "http://127.0.0.1:8090/api/status", serviceName: "baiak-bot.service", checkStall: true)

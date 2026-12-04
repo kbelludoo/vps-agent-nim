@@ -28,7 +28,7 @@ proc main() =
 
   logFlush("================================================================================")
   logFlush("       ⚡ VPS-AGENT-NIM: WATCHDOG & FLEET SENTINEL ORCHESTRATOR ⚡              ")
-  logFlush("          Cluster de 17 Bots • Zero-GC ORC • Zero-Spam Watchdog                 ")
+  logFlush("          Cluster de 16 Bots • Zero-GC ORC • Zero-Spam Watchdog                 ")
   logFlush("================================================================================")
 
   addExitProc(proc() =

@@ -5,13 +5,14 @@ proc mockRestarter(serviceName: string): bool =
   return isValidUnitName(serviceName)
 
 suite "VPS-Agent-Nim Watchdog Sentinel — Anti-Spam & Contratos":
-  test "Frota monitorada possui 17 portas reais e allowlist valida":
+  test "Frota monitorada possui 16 portas reais e allowlist valida":
     let prober = newBotFleetProber()
-    check prober.probes.len == 17
+    check prober.probes.len == 16
     check prober.isAllowedService("huntera-bot.service")
     check prober.isAllowedService("tibidle.service")
     check prober.isAllowedService("poketrue.service")
-    check prober.isAllowedService("lichess-bot.service")
+    check prober.isAllowedService("manafoot-bot.service")
+    check not prober.isAllowedService("lichess-bot.service")
     check not prober.isAllowedService("bot-pokeidle.service")
     check not prober.isAllowedService("../../etc/passwd")
 
@@ -26,8 +27,8 @@ suite "VPS-Agent-Nim Watchdog Sentinel — Anti-Spam & Contratos":
 
   test "Bots não-RPG nunca disparam stall":
     let wd = newWatchdogController(cooldownSec = 60.0, maxFailures = 3, alertBaseSec = 3600.0, stallThresholdSec = 10.0, restarter = mockRestarter)
-    let m1 = waitFor wd.checkStallAnomaly("lichess", "lichess-bot.service", 0, 0, 0, true, false, now = 1000.0)
-    let m2 = waitFor wd.checkStallAnomaly("lichess", "lichess-bot.service", 0, 0, 0, true, false, now = 5000.0)
+    let m1 = waitFor wd.checkStallAnomaly("manafoot", "manafoot-bot.service", 0, 0, 0, true, false, now = 1000.0)
+    let m2 = waitFor wd.checkStallAnomaly("manafoot", "manafoot-bot.service", 0, 0, 0, true, false, now = 5000.0)
     check m1.len == 0
     check m2.len == 0
 
