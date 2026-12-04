@@ -8,3 +8,7 @@ nimcache/
 # Secrets
 .secrets.json
 .env
+
+tmp/
+*.tmp
+
