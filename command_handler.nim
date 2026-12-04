@@ -98,7 +98,14 @@ proc handleMessage*(h: TelegramCommandHandler, chatId, text: string) {.async.} =
     let parts = trimmed.splitWhitespace()
     if parts.len >= 2:
       let target = parts[1].toLowerAscii()
-      let service = if target.startsWith("bot-"): target & ".service" else: "bot-" & target & ".service"
+      var service = ""
+      for p in h.prober.probes:
+        if p.id == target or p.serviceName == target or p.serviceName == target & ".service":
+          service = p.serviceName
+          break
+      if service.len == 0:
+        discard await h.notifier.sendMessageTo(chatId, "❌ Bot `" & target & "` não encontrado na frota monitorada.")
+        return
       discard await h.notifier.sendMessageTo(chatId, "🔄 Solicitado reinício manual do serviço `" & service & "`...")
       let ok = restartService(service)
       let reply = if ok: "✅ Serviço `" & service & "` reiniciado com sucesso!" else: "❌ Falha ao reiniciar serviço `" & service & "`."

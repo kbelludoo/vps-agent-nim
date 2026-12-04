@@ -1,90 +1,121 @@
 import std/[asyncdispatch, os, strutils, times, exitprocs]
+when defined(posix):
+  import std/posix
 import system_metrics, scrub, telegram, probe, watchdog, command_handler, canary, server
 
+var gStopRequested {.volatile.} = false
+
+proc requestShutdown() {.noconv.} =
+  gStopRequested = true
+
+when defined(posix):
+  proc handlePosixSignal(sig: cint) {.noconv.} =
+    discard sig
+    gStopRequested = true
+
+proc logFlush(msg: string) =
+  echo msg
+  try:
+    stdout.flushFile()
+  except CatchableError:
+    discard
+
 proc main() =
-  echo "================================================================================"
-  echo "       ⚡ VPS-AGENT-NIM: WATCHDOG & FLEET SENTINEL ORCHESTRATOR ⚡              "
-  echo "          Cluster de 18 Bots • Zero-GC ORC • Telegram Command Center            "
-  echo "================================================================================"
+  setControlCHook(requestShutdown)
+  when defined(posix):
+    discard signal(SIGTERM, handlePosixSignal)
+    discard signal(SIGINT, handlePosixSignal)
+
+  logFlush("================================================================================")
+  logFlush("       ⚡ VPS-AGENT-NIM: WATCHDOG & FLEET SENTINEL ORCHESTRATOR ⚡              ")
+  logFlush("          Cluster de 17 Bots • Zero-GC ORC • Zero-Spam Watchdog                 ")
+  logFlush("================================================================================")
 
   addExitProc(proc() =
-    echo "\n🛑 [Shutdown] VPS-Agent-Nim finalizado de forma graciosa."
+    logFlush("🛑 [Shutdown] VPS-Agent-Nim finalizado de forma graciosa.")
   )
 
   let notifier = newTelegramNotifier()
   let prober = newBotFleetProber()
-  let watchdog = newWatchdogController(cooldownSec = 60.0, maxFailures = 3)
+  let wd = newWatchdogController(cooldownSec = 300.0, maxFailures = 3)
   let canary = newCanaryTracker(goPort = 8090, rustPort = 3001, nimPort = 3099)
   let scrubber = newDataScrubber()
 
   if notifier.isConfigured():
-    echo "📢 [Telegram] Notificador configurado e ativo para chat_id: ", notifier.authorizedChatId()
-    asyncCheck notifier.sendAlert("🚀 *VPS-Agent-Nim Iniciado*\nWatchdog, Sentinel de 18 Bots e Listener Interativo de Comandos ativos na VPS (Zero-GC ORC).")
-
-    # Inicia a escuta ativa de mensagens e comandos interativos do Telegram
-    let cmdHandler = newTelegramCommandHandler(notifier, prober, watchdog)
-    asyncCheck cmdHandler.startPollingLoop()
+    logFlush("📢 [Telegram] Notificador configurado para chat_id: " & notifier.authorizedChatId())
+    # Polling de comandos só é ativado explicitamente via env var para evitar 409 Conflict com o Hermes Telegram Gateway
+    if getEnv("ENABLE_TELEGRAM_POLLING", "0") == "1":
+      let cmdHandler = newTelegramCommandHandler(notifier, prober, wd)
+      asyncCheck cmdHandler.startPollingLoop()
+    else:
+      logFlush("ℹ️ [Telegram] Modo somente-alerta ativo (polling delegado ao Hermes Gateway para evitar 409 Conflict).")
   else:
-    echo "⚠️ [Telegram] Telegram não configurado. Defina TELEGRAM_TOKEN e TELEGRAM_CHAT_ID (ou em .secrets.json) para alertas."
+    logFlush("⚠️ [Telegram] Telegram não configurado. Defina TELEGRAM_TOKEN e TELEGRAM_CHAT_ID (ou .secrets.json).")
 
-  # Inicia o Servidor HTTP / REST API do Agent
   let agentPortStr = getEnv("AGENT_PORT", "8095")
   let agentPort = try: parseInt(agentPortStr) except CatchableError: 8095
-  asyncCheck runServer(prober, watchdog, scrubber, agentPort)
+  asyncCheck runServer(prober, wd, scrubber, agentPort)
 
-  # Loop de monitoramento autônomo
   proc supervisorLoop() {.async.} =
     var tick = 0'u64
-    while true:
-      await sleepAsync(10_000)
+    var lastRamAlertTime = 0.0
+    while not gStopRequested:
+      await sleepAsync(30_000)
+      if gStopRequested:
+        break
       tick.inc()
 
-      # 1. Probar a frota dos 18 bots
       let results = await prober.probeAll()
       var onlineCount = 0
 
       for r in results:
-        let serviceName = "bot-" & r.id & ".service"
         if r.online:
           onlineCount.inc()
-          # Checa se o bot travou (Stall Anomaly: Delta kills = 0 por 10min)
-          let stallMsg = await watchdog.checkStallAnomaly(r.id, serviceName, r.totalKills, true)
+          wd.resetAlertState(r.serviceName)
+          let stallMsg = await wd.checkStallAnomaly(
+            r.id,
+            r.serviceName,
+            r.totalKills,
+            r.totalGold,
+            r.totalExp,
+            true,
+            r.checkStall
+          )
           if stallMsg.len > 0 and notifier.isConfigured():
             discard await notifier.sendAlert(stallMsg)
         else:
-          # Bot offline -> tenta auto-recovery seguro via Watchdog
-          let recoveryMsg = await watchdog.checkAndRecover(serviceName, false)
+          let recoveryMsg = await wd.checkAndRecover(r.serviceName, false)
           if recoveryMsg.len > 0 and notifier.isConfigured():
             discard await notifier.sendAlert(recoveryMsg)
 
-      # 2. Coletar métricas da VPS
       let metrics = collectSystemMetrics()
 
-      # 3. Ticker no terminal a cada 30 segundos
-      if tick mod 3 == 0:
-        echo "[Fleet Ticker #", tick, "] Bots Online: ", onlineCount, "/", results.len,
-             " | RAM VPS: ", metrics.ramUsedMb, "MB (", metrics.ramPercent, "%)",
-             " | Load: ", metrics.load
+      # Ticker no journalctl a cada 5 minutos (10 ticks * 30s)
+      if tick mod 10 == 0:
+        logFlush("[Fleet Ticker #" & $tick & "] Bots Online: " & $onlineCount & "/" & $results.len &
+                 " | RAM VPS: " & $metrics.ramUsedMb & "MB (" & $metrics.ramPercent & "%)" &
+                 " | Load: " & metrics.load)
 
-      # 4. Relatório Canário a cada 5 minutos
-      if tick mod 30 == 0:
+      # Relatório Canário apenas no log (sem spam no Telegram)
+      if tick mod 20 == 0:
         let canaryReport = await canary.evaluate()
         if canaryReport.goOnline or canaryReport.rustOnline or canaryReport.nimOnline:
           let md = formatMarkdown(canaryReport)
-          echo "🐤 [Canary] ", md.replace("\n", " | ")
-          if notifier.isConfigured():
-            discard await notifier.sendAlert(md)
+          logFlush("🐤 [Canary] " & md.replace("\n", " | "))
 
-      # 5. Alerta de sobrecarga de memória na VPS (> 90%)
-      if metrics.ramPercent > 90:
-        echo "🚨 [VPS Alerta] Consumo de memória crítico: ", metrics.ramPercent, "%"
-        if tick mod 60 == 0 and notifier.isConfigured():
-          let alert = "🚨 *ALERTA VPS CRÍTICO*\nRAM acima de 90%: `" & $metrics.ramUsedMb & "MB / " &
+      # Alerta crítico de memória VPS (> 92%, no máximo 1x por hora)
+      let nowTs = epochTime()
+      if metrics.ramPercent > 92 and (nowTs - lastRamAlertTime) >= 3600.0:
+        lastRamAlertTime = nowTs
+        logFlush("🚨 [VPS Alerta] Consumo de memória crítico: " & $metrics.ramPercent & "%")
+        if notifier.isConfigured():
+          let alert = "🚨 *ALERTA VPS CRÍTICO*\nRAM acima de 92%: `" & $metrics.ramUsedMb & "MB / " &
                       $metrics.ramTotalMb & "MB`\nLoad: `" & metrics.load & "`"
           discard await notifier.sendAlert(alert)
 
   asyncCheck supervisorLoop()
-  runForever()
+  while not gStopRequested:
+    poll(500)
 
 when isMainModule:
   main()

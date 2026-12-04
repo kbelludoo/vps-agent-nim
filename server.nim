@@ -115,14 +115,16 @@ proc runServer*(prober: BotFleetProber, watchdog: WatchdogController, scrubber: 
     var headers = newHttpHeaders([
       ("Access-Control-Allow-Origin", "*"),
       ("Access-Control-Allow-Methods", "GET, POST, OPTIONS"),
-      ("Access-Control-Allow-Headers", "Content-Type, Authorization")
+      ("Access-Control-Allow-Headers", "Content-Type, Authorization"),
+      ("X-Content-Type-Options", "nosniff"),
+      ("X-Frame-Options", "DENY")
     ])
 
     if req.reqMethod == HttpOptions:
       await req.respond(Http200, "", headers)
       return
 
-    if path == "/api/health":
+    if path == "/api/health" or path == "/health" or path == "/livez":
       headers.add("Content-Type", "text/plain; charset=utf-8")
       await req.respond(Http200, "OK - VPS-Agent-Nim Sentinel & Fleet Orchestrator Running (Zero-GC ORC)", headers)
       return
@@ -169,10 +171,12 @@ proc runServer*(prober: BotFleetProber, watchdog: WatchdogController, scrubber: 
       except CatchableError:
         discard
 
-      if service.len > 0:
+      if service.len > 0 and prober.isAllowedService(service):
         let ok = restartService(service)
         let body = %*{"service": service, "restarted": ok}
         await req.respond(Http200, $body, headers)
+      elif service.len > 0:
+        await req.respond(Http403, "{\"error\": \"Service not in monitored allowlist\"}", headers)
       else:
         await req.respond(Http400, "{\"error\": \"Missing service query param\"}", headers)
       return

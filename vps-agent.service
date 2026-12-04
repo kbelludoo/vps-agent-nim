@@ -4,13 +4,17 @@ After=network.target
 
 [Service]
 Type=simple
-User=root
-WorkingDirectory=/opt/vps-agent-nim
-ExecStart=/opt/vps-agent-nim/vps-agent-linux-nim
+User=ubuntu
+WorkingDirectory=/home/ubuntu/vps-agent-nim
+ExecStart=/home/ubuntu/vps-agent-nim/vps-agent-linux-nim
 Restart=always
 RestartSec=5s
+MemoryMax=50M
 LimitNOFILE=65535
 Environment="AGENT_PORT=8095"
+Environment="ENABLE_TELEGRAM_POLLING=0"
+StandardOutput=journal
+StandardError=journal
 
 [Install]
 WantedBy=multi-user.target

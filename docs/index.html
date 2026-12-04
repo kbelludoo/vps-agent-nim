@@ -62,7 +62,7 @@
     <main class="container">
         <section class="hero">
             <h1>Orquestrador & Watchdog em Nim 2.2</h1>
-            <p>Substituto nativo ultra-leve do daemon de VPS em Rust. Monitora os 18 bots, atua como Telegram Sentinel, reinicia falhas via systemd e consome menos de 4 MB de RAM.</p>
+            <p>Substituto nativo ultra-leve do daemon de VPS em Rust. Monitora a frota de 17 bots com portas e unidades systemd reais, aplica cooldown exponencial anti-spam (1h→6h) e consome menos de 12 MB de RAM.</p>
         </section>
 
         <section class="dashboard-card">
@@ -70,29 +70,30 @@
             <div class="metrics-grid">
                 <div class="metric-item">
                     <div class="metric-title">Frota Ativa</div>
-                    <div class="metric-value" style="color:var(--accent-green);">18 / 18 Online</div>
+                    <div class="metric-value" style="color:var(--accent-green);">17 / 17 Online</div>
                 </div>
                 <div class="metric-item">
                     <div class="metric-title">Memória VPS (ORC)</div>
-                    <div class="metric-value">3.8 MB</div>
+                    <div class="metric-value">&lt; 12 MB</div>
                 </div>
                 <div class="metric-item">
                     <div class="metric-title">Telegram Sentinel</div>
-                    <div class="metric-value" style="color:var(--accent-green);">ATIVO</div>
+                    <div class="metric-value" style="color:var(--accent-green);">ZERO-SPAM</div>
                 </div>
                 <div class="metric-item">
                     <div class="metric-title">Stall Watchdog</div>
-                    <div class="metric-value" style="color:var(--accent-amber);">10m Delta</div>
+                    <div class="metric-value" style="color:var(--accent-amber);">15m RPG / 1h→6h</div>
                 </div>
             </div>
 
-            <h3 style="margin-bottom: 12px; font-size: 1.1rem;">🤖 Monitoramento da Frota de 18 Bots</h3>
+            <h3 style="margin-bottom: 12px; font-size: 1.1rem;">🤖 Monitoramento da Frota de 17 Bots em Nim</h3>
             <table>
                 <thead>
                     <tr>
                         <th>Bot</th>
                         <th>Porta</th>
                         <th>Serviço systemd</th>
+                        <th>Stall Check</th>
                         <th>Status</th>
                         <th>Motor</th>
                     </tr>
@@ -106,33 +107,33 @@
 
     <script>
         const bots = [
-            ["Huntera Idle", 3000, "bot-huntera.service"],
-            ["Baiak Idle", 3001, "bot-baiak.service"],
-            ["Tibia Idle", 3002, "bot-tibiaidle.service"],
-            ["PokeTrue", 3003, "bot-poketrue.service"],
-            ["PokeIdle", 3004, "bot-pokeidle.service"],
-            ["LoL Idle", 3005, "bot-lolidle.service"],
-            ["Lux Idle", 3006, "bot-luxidle.service"],
-            ["Sigma Idle", 3007, "bot-sigma.service"],
-            ["Leveling Idle", 3008, "bot-leveling.service"],
-            ["Farm Ricochet", 3009, "bot-farmbot.service"],
-            ["PokeLegacy", 3010, "bot-pokelegacy.service"],
-            ["PokeIdle World", 3011, "bot-pokeidleworld.service"],
-            ["PokePixel", 3012, "bot-pokepixel.service"],
-            ["Kick Miner", 3013, "bot-kickminer.service"],
-            ["Twitch Miner", 3014, "bot-twitchminer.service"],
-            ["Lichess Bot", 3015, "bot-lichess.service"],
-            ["Restream Bot", 3016, "bot-restream.service"],
-            ["Template Master", 3099, "nim-bot.service"]
+            ["Huntera Idle", 3000, "huntera-bot.service", "RPG (15m)"],
+            ["Tibia Idle", 3001, "tibidle.service", "RPG (15m)"],
+            ["Leveling Idle", 3003, "leveling-bot.service", "RPG (15m)"],
+            ["PokeLegacy", 3005, "pokelegacy.service", "RPG (15m)"],
+            ["PokeIdle", 3006, "pokeidle.service", "RPG (15m)"],
+            ["PokeIdleWorld", 3007, "pokeidleworld.service", "Online/Offline"],
+            ["Kick Miner", 3009, "kick-miner.service", "Online/Offline"],
+            ["Twitch Miner", 3010, "twitch-miner.service", "Online/Offline"],
+            ["Restream Relay", 3011, "restream.service", "Online/Offline"],
+            ["Lux Idle", 3012, "luxidle.service", "Online/Offline"],
+            ["Farm Ricochet", 3013, "farmbot.service", "Online/Offline"],
+            ["PokeTrue", 3014, "poketrue.service", "RPG (15m)"],
+            ["PokePixel", 3015, "pokepixel.service", "Online/Offline"],
+            ["Lichess Bot", 3016, "lichess-bot.service", "Online/Offline"],
+            ["ManaFoot Online", 3017, "manafoot-bot.service", "Online/Offline"],
+            ["Valor Idle", 3099, "valor-idle-bot.service", "Online/Offline"],
+            ["Baiak Idle", 8090, "baiak-bot.service", "RPG (15m)"]
         ];
 
         const tbody = document.getElementById("fleet-tbody");
-        bots.forEach(([name, port, srv]) => {
+        bots.forEach(([name, port, srv, mode]) => {
             const tr = document.createElement("tr");
             tr.innerHTML = `
                 <td><strong>${name}</strong></td>
                 <td>${port}</td>
                 <td style="color:#94a3b8;">${srv}</td>
+                <td style="color:#f59e0b;">${mode}</td>
                 <td><span style="color:#22c55e; font-weight:bold;">● ONLINE</span></td>
                 <td style="color:#38bdf8;">Nim 2.2 ORC</td>
             `;
