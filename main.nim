@@ -1,7 +1,7 @@
 import std/[asyncdispatch, os, strutils, times, exitprocs]
 when defined(posix):
   import std/posix
-import system_metrics, scrub, telegram, probe, watchdog, command_handler, canary, server
+import system_metrics, scrub, telegram, probe, watchdog, command_handler, canary, server, mini_ia
 
 var gStopRequested {.volatile.} = false
 
@@ -59,8 +59,9 @@ proc main() =
   proc supervisorLoop() {.async.} =
     var tick = 0'u64
     var lastRamAlertTime = 0.0
+    var intervaloChecagemSec = 30  # padrao atual; mini IA ajusta
     while not gStopRequested:
-      await sleepAsync(30_000)
+      await sleepAsync(intervaloChecagemSec * 1000)
       if gStopRequested:
         break
       tick.inc()
@@ -89,6 +90,13 @@ proc main() =
             discard await notifier.sendAlert(recoveryMsg)
 
       let metrics = collectSystemMetrics()
+
+      # Mini IA especialista ajusta o proximo intervalo dentro
+      # de 15..60s; nao mexe em autenticacao/HTTPS nem no resto.
+      intervaloChecagemSec = carregarMiniIaVps().ajustar(MedidasVps(
+        botsOffline: results.len - onlineCount,
+        totalBots: results.len,
+        ramPercent: metrics.ramPercent.float)).intervaloChecagemSec
 
       # Ticker no journalctl a cada 5 minutos (10 ticks * 30s)
       if tick mod 10 == 0:
