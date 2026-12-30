@@ -31,3 +31,11 @@ sudo cp vps-agent.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now vps-agent
 ```
+
+## Mini IA especialista (1,58 bit)
+
+`mini_ia.nim` é uma mini IA que entende somente do vps-agent: não conversa, não mexe em autenticação nem HTTPS e não liga nada na VPS real. A partir de bots offline, RAM e falhas do watchdog, ela ajusta o intervalo de checagem da frota (limite 15–60 s) e o cooldown de restart (limite 120–600 s). Pesos ternários -1/0/+1 empacotados 5 por byte; sem dados, mantém o padrão atual (30 s / 300 s).
+
+Log persistente: ao aprender, a mini IA anexa uma linha legível em `mini_ia.log` (`ts=<epoch> entradas=<csv normalizado> ajuste=<saída> resultado=bom|ruim pesos=<hex ternário>`), para IA ou programador ler depois; ao abrir, ela relê o log e retoma os pesos da última linha válida, sem perder o que coletou ao reiniciar. Para zerar o aprendizado, apague o `mini_ia.log` (ausente ou corrompido = pesos iniciais, sem erro).
+
+
