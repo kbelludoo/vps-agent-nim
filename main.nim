@@ -60,6 +60,7 @@ proc main() =
     var tick = 0'u64
     var lastRamAlertTime = 0.0
     var intervaloChecagemSec = 30  # padrao atual; mini IA ajusta
+    var iaVps = carregarMiniIaVps()
     while not gStopRequested:
       await sleepAsync(intervaloChecagemSec * 1000)
       if gStopRequested:
@@ -68,6 +69,7 @@ proc main() =
 
       let results = await prober.probeAll()
       var onlineCount = 0
+      var falhasWatchdog = 0
 
       for r in results:
         if r.online:
@@ -86,6 +88,7 @@ proc main() =
             discard await notifier.sendAlert(stallMsg)
         else:
           let recoveryMsg = await wd.checkAndRecover(r.serviceName, false)
+          if recoveryMsg.len > 0: falhasWatchdog.inc()
           if recoveryMsg.len > 0 and notifier.isConfigured():
             discard await notifier.sendAlert(recoveryMsg)
 
@@ -93,10 +96,15 @@ proc main() =
 
       # Mini IA especialista ajusta o proximo intervalo dentro
       # de 15..60s; nao mexe em autenticacao/HTTPS nem no resto.
-      intervaloChecagemSec = carregarMiniIaVps().ajustar(MedidasVps(
+      let medidas = MedidasVps(
         botsOffline: results.len - onlineCount,
         totalBots: results.len,
-        ramPercent: metrics.ramPercent.float)).intervaloChecagemSec
+        ramPercent: metrics.ramPercent.float,
+        falhasWatchdog: falhasWatchdog)
+      intervaloChecagemSec = iaVps.ajustar(medidas).intervaloChecagemSec
+      # Sinal real do loop: frota toda online nesta checagem.
+      iaVps.aprender(medidas, saida = 0,
+                     funcionou = onlineCount == results.len)
 
       # Ticker no journalctl a cada 5 minutos (10 ticks * 30s)
       if tick mod 10 == 0:
