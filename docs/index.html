@@ -1,143 +1,50 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>⚡ VPS-Agent-Nim // Sentinel & Fleet Orchestrator</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-base: #070b14;
-            --bg-surface: #0e1626;
-            --bg-card: #131e33;
-            --border: #1e293b;
-            --primary: #38bdf8;
-            --primary-glow: rgba(56, 189, 248, 0.25);
-            --accent-green: #22c55e;
-            --accent-amber: #f59e0b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --font-main: 'Plus Jakarta Sans', sans-serif;
-            --font-code: 'JetBrains Mono', monospace;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            background-color: var(--bg-base);
-            color: var(--text-main);
-            font-family: var(--font-main);
-            line-height: 1.6;
-            background-image: radial-gradient(circle at 10% 10%, rgba(56, 189, 248, 0.08) 0%, transparent 40%);
-        }
-        .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
-        header { border-bottom: 1px solid var(--border); padding: 18px 0; background: rgba(7, 11, 20, 0.85); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 100; }
-        .nav-wrapper { display: flex; justify-content: space-between; align-items: center; }
-        .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; color: var(--text-main); text-decoration: none; }
-        .logo span { color: var(--primary); }
-        .tag-pill { background: rgba(56, 189, 248, 0.15); color: var(--primary); font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; font-weight: 700; border: 1px solid rgba(56, 189, 248, 0.3); }
-        .hero { text-align: center; padding: 60px 0 40px; }
-        .hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 16px; letter-spacing: -1px; }
-        .hero p { color: var(--text-muted); font-size: 1.15rem; max-width: 760px; margin: 0 auto 30px; }
-        .dashboard-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 40px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
-        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px; }
-        .metric-item { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
-        .metric-title { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
-        .metric-value { font-size: 1.6rem; font-weight: 800; font-family: var(--font-code); color: var(--primary); }
-        table { width: 100%; border-collapse: collapse; font-family: var(--font-code); font-size: 0.85rem; }
-        th { text-align: left; padding: 10px 12px; color: var(--text-muted); border-bottom: 1px solid var(--border); font-size: 0.75rem; text-transform: uppercase; }
-        td { padding: 10px 12px; border-bottom: 1px solid rgba(30, 41, 59, 0.4); }
-        .btn-gh { background: #1e293b; color: #fff; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.85rem; border: 1px solid var(--border); }
-        .btn-gh:hover { border-color: var(--primary); }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPS Agent Nim — calculadora de frota</title>
+<meta name="description" content="Vigia e orquestrador da frota de bots em Nim: religa bot caído, detecta anomalia e responde status. Menos de 4 MB de RAM segundo o README.">
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f1419;color:#e6edf3;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.55rem;line-height:1.25;margin:.4em 0}h2{font-size:1.15rem;margin-top:1.6em}
+a{color:#58a6ff}.selo{display:inline-block;background:#1c2b1a;color:#7ee787;border:1px solid #2ea043;border-radius:999px;padding:2px 10px;font-size:.8rem}
+.cartao{background:#161c24;border:1px solid #2a3441;border-radius:12px;padding:16px;margin:16px 0}
+label{display:block;margin:12px 0 4px;font-weight:600}
+input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #2a3441;background:#0f1419;color:#e6edf3;font-size:1rem}
+textarea{font-family:ui-monospace,monospace;font-size:.9rem}
+button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:8px;background:#2ea043;color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer}
+pre{overflow-x:auto;background:#0a0e13;border:1px solid #2a3441;border-radius:8px;padding:12px;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+.linha{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #232c38}
+.linha strong{text-align:right}.ok{color:#7ee787;font-weight:700}.erro{color:#ff7b72;font-weight:700}
+.nota{color:#9fb0c1;font-size:.9rem}.caixa{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.caixa input{width:auto;margin-top:5px}fieldset{border:1px solid #2a3441;border-radius:8px}
+footer{color:#9fb0c1;font-size:.88rem;border-top:1px solid #232c38;margin-top:32px;padding-top:14px}
+</style>
 </head>
 <body>
-    <header>
-        <div class="container nav-wrapper">
-            <a href="#" class="logo"><span>⚡</span> VPS-Agent-Nim <span class="tag-pill">100% PARIDADE</span></a>
-            <a href="https://github.com/kbelludoo/vps-agent-nim" target="_blank" class="btn-gh">GitHub Repo</a>
-        </div>
-    </header>
-
-    <main class="container">
-        <section class="hero">
-            <h1>Orquestrador & Watchdog em Nim 2.2</h1>
-            <p>Substituto nativo ultra-leve do daemon de VPS em Rust. Monitora a frota de 16 bots com portas e unidades systemd reais, aplica cooldown exponencial anti-spam (1h→6h) e consome menos de 12 MB de RAM.</p>
-        </section>
-
-        <section class="dashboard-card">
-            <h3 style="margin-bottom: 16px;">📊 Métricas Globais da VPS & Cluster</h3>
-            <div class="metrics-grid">
-                <div class="metric-item">
-                    <div class="metric-title">Frota Ativa</div>
-                    <div class="metric-value" style="color:var(--accent-green);">16 / 16 Online</div>
-                </div>
-                <div class="metric-item">
-                    <div class="metric-title">Memória VPS (ORC)</div>
-                    <div class="metric-value">&lt; 12 MB</div>
-                </div>
-                <div class="metric-item">
-                    <div class="metric-title">Telegram Sentinel</div>
-                    <div class="metric-value" style="color:var(--accent-green);">ZERO-SPAM</div>
-                </div>
-                <div class="metric-item">
-                    <div class="metric-title">Stall Watchdog</div>
-                    <div class="metric-value" style="color:var(--accent-amber);">15m RPG / 1h→6h</div>
-                </div>
-            </div>
-
-            <h3 style="margin-bottom: 12px; font-size: 1.1rem;">🤖 Monitoramento da Frota de 16 Bots em Nim</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Bot</th>
-                        <th>Porta</th>
-                        <th>Serviço systemd</th>
-                        <th>Stall Check</th>
-                        <th>Status</th>
-                        <th>Motor</th>
-                    </tr>
-                </thead>
-                <tbody id="fleet-tbody">
-                    <!-- Gerado via script -->
-                </tbody>
-            </table>
-        </section>
-    </main>
-
-    <script>
-        const bots = [
-            ["Huntera Idle", 3000, "huntera-bot.service", "RPG (15m)"],
-            ["Tibia Idle", 3001, "tibidle.service", "RPG (15m)"],
-            ["Leveling Idle", 3003, "leveling-bot.service", "RPG (15m)"],
-            ["PokeLegacy", 3005, "pokelegacy.service", "RPG (15m)"],
-            ["PokeIdle", 3006, "pokeidle.service", "RPG (15m)"],
-            ["PokeIdleWorld", 3007, "pokeidleworld.service", "Online/Offline"],
-            ["Kick Miner", 3009, "kick-miner.service", "Online/Offline"],
-            ["Twitch Miner", 3010, "twitch-miner.service", "Online/Offline"],
-            ["Restream Relay", 3011, "restream.service", "Online/Offline"],
-            ["Lux Idle", 3012, "luxidle.service", "Online/Offline"],
-            ["Farm Ricochet", 3013, "farmbot.service", "Online/Offline"],
-            ["PokeTrue", 3014, "poketrue.service", "RPG (15m)"],
-            ["PokePixel", 3015, "pokepixel.service", "Online/Offline"],
-            ["ManaFoot Online", 3017, "manafoot-bot.service", "Online/Offline"],
-            ["Valor Idle", 3099, "valor-idle-bot.service", "Online/Offline"],
-            ["Baiak Idle", 8090, "baiak-bot.service", "RPG (15m)"]
-        ];
-
-        const tbody = document.getElementById("fleet-tbody");
-        bots.forEach(([name, port, srv, mode]) => {
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td><strong>${name}</strong></td>
-                <td>${port}</td>
-                <td style="color:#94a3b8;">${srv}</td>
-                <td style="color:#f59e0b;">${mode}</td>
-                <td><span style="color:#22c55e; font-weight:bold;">● ONLINE</span></td>
-                <td style="color:#38bdf8;">Nim 2.2 ORC</td>
-            `;
-            tbody.appendChild(tr);
-        });
-    </script>
+<main>
+<span class="selo">Nim 2.4.4 · ferramenta offline no navegador</span>
+<h1>VPS Agent Nim — calculadora de frota</h1>
+<p>Vigia e orquestrador da frota de bots em Nim: religa bot caído, detecta anomalia e responde status. Menos de 4 MB de RAM segundo o README.</p>
+<section class="cartao">
+<h2>Quantos bots cabem na sua VPS</h2>
+<p class="nota">Use agora: preencha e toque no botão. Tudo calcula no seu
+aparelho, sem login, sem enviar dado e sem prometer rodar servidor.</p>
+<div id="ferramenta"></div>
+<noscript><p>Esta ferramenta precisa de JavaScript ligado no navegador.</p></noscript>
+</section>
+<section class="cartao"><h2>Página anterior preservada</h2><p>A página que já estava no ar continua aqui, sem apagar nada: <a href="legado.html">abrir a página anterior de vps-agent-nim</a>.</p></section><section class="cartao">
+<h2>Usar o programa de verdade</h2>
+<pre>git clone https://github.com/kbelludoo/vps-agent-nim</pre>
+<p>Repositório: <a href="https://github.com/kbelludoo/vps-agent-nim">github.com/kbelludoo/vps-agent-nim</a></p>
+</section>
+<footer>Feito em Nim puro compilado para JavaScript
+(<a href="fonte/app.nim">fonte app.nim</a>). Ferramenta offline de
+demonstração/cálculo: não roda bot, não loga em conta, não guarda token
+e não controla servidor. Nim 2.4.4.</footer>
+</main>
+<script id="config" type="application/json">{"branch":"master","desc":"Vigia e orquestrador da frota de bots em Nim: religa bot caído, detecta anomalia e responde status. Menos de 4 MB de RAM segundo o README.","ferramenta":"Quantos bots cabem na sua VPS","instalar":"git clone https://github.com/kbelludoo/vps-agent-nim","preservar":true,"repo":"vps-agent-nim","tipo":"frota","titulo":"VPS Agent Nim — calculadora de frota","utilidade":"Calcula se a frota de bots cabe na RAM da VPS","campos":[{"id":"rambot","rotulo":"RAM por bot (MB)","valor":"15"},{"id":"bots","rotulo":"Número de bots","valor":"18"},{"id":"ramvps","rotulo":"RAM da VPS (GB)","valor":"4"},{"id":"cpubot","rotulo":"CPU por bot (% de 1 núcleo)","valor":"5"}]}</script>
+<script src="app.js"></script>
 </body>
 </html>
