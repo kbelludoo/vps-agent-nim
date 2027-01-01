@@ -1,7 +1,7 @@
 import std/[asyncdispatch, os, strutils, times, exitprocs]
 when defined(posix):
   import std/posix
-import system_metrics, scrub, telegram, probe, watchdog, command_handler, canary, server, mini_ia
+import system_metrics, scrub, telegram, probe, watchdog, command_handler, canary, server, host_observer
 
 var gStopRequested {.volatile.} = false
 
@@ -59,8 +59,7 @@ proc main() =
   proc supervisorLoop() {.async.} =
     var tick = 0'u64
     var lastRamAlertTime = 0.0
-    var intervaloChecagemSec = 30  # padrao atual; mini IA ajusta
-    var iaVps = carregarMiniIaVps()
+    const intervaloChecagemSec = 30 # baseline fixo; sem treino por disponibilidade
     while not gStopRequested:
       await sleepAsync(intervaloChecagemSec * 1000)
       if gStopRequested:
@@ -69,7 +68,6 @@ proc main() =
 
       let results = await prober.probeAll()
       var onlineCount = 0
-      var falhasWatchdog = 0
 
       for r in results:
         if r.online:
@@ -88,24 +86,12 @@ proc main() =
             discard await notifier.sendAlert(stallMsg)
         else:
           let recoveryMsg = await wd.checkAndRecover(r.serviceName, false)
-          if recoveryMsg.len > 0: falhasWatchdog.inc()
           if recoveryMsg.len > 0 and notifier.isConfigured():
             discard await notifier.sendAlert(recoveryMsg)
 
-      let metrics = collectSystemMetrics()
-
-      # Mini IA especialista ajusta o proximo intervalo dentro
-      # de 15..60s; nao mexe em autenticacao/HTTPS nem no resto.
-      let medidas = MedidasVps(
-        botsOffline: results.len - onlineCount,
-        totalBots: results.len,
-        ramPercent: metrics.ramPercent.float,
-        falhasWatchdog: falhasWatchdog)
-      if metrics.ramValid:
-        intervaloChecagemSec = iaVps.ajustar(medidas).intervaloChecagemSec
-        # Não ajustar/aprender com RAM indisponível ou inventada.
-        iaVps.aprender(medidas, saida = 0,
-                       funcionou = onlineCount == results.len)
+      # Observação local de saúde do host, sem inferir benefício
+      # de um intervalo a partir da disponibilidade da frota.
+      let metrics = collectObservedSystemMetrics()
 
       # Ticker no journalctl a cada 5 minutos (10 ticks * 30s)
       if tick mod 10 == 0:
