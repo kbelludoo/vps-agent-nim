@@ -101,15 +101,16 @@ proc main() =
         totalBots: results.len,
         ramPercent: metrics.ramPercent.float,
         falhasWatchdog: falhasWatchdog)
-      intervaloChecagemSec = iaVps.ajustar(medidas).intervaloChecagemSec
-      # Sinal real do loop: frota toda online nesta checagem.
-      iaVps.aprender(medidas, saida = 0,
-                     funcionou = onlineCount == results.len)
+      if metrics.ramValid:
+        intervaloChecagemSec = iaVps.ajustar(medidas).intervaloChecagemSec
+        # Não ajustar/aprender com RAM indisponível ou inventada.
+        iaVps.aprender(medidas, saida = 0,
+                       funcionou = onlineCount == results.len)
 
       # Ticker no journalctl a cada 5 minutos (10 ticks * 30s)
       if tick mod 10 == 0:
         logFlush("[Fleet Ticker #" & $tick & "] Bots Online: " & $onlineCount & "/" & $results.len &
-                 " | RAM VPS: " & $metrics.ramUsedMb & "MB (" & $metrics.ramPercent & "%)" &
+                 " | RAM VPS: " & metrics.ramSummary() &
                  " | Load: " & metrics.load)
 
       # Relatório Canário apenas no log (sem spam no Telegram)
@@ -121,7 +122,7 @@ proc main() =
 
       # Alerta crítico de memória VPS (> 92%, no máximo 1x por hora)
       let nowTs = epochTime()
-      if metrics.ramPercent > 92 and (nowTs - lastRamAlertTime) >= 3600.0:
+      if metrics.ramValid and metrics.ramPercent > 92 and (nowTs - lastRamAlertTime) >= 3600.0:
         lastRamAlertTime = nowTs
         logFlush("🚨 [VPS Alerta] Consumo de memória crítico: " & $metrics.ramPercent & "%")
         if notifier.isConfigured():

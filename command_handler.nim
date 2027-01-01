@@ -29,12 +29,13 @@ proc handleMessage*(h: TelegramCommandHandler, chatId, text: string) {.async.} =
   if lower.contains("memoria") or lower.contains("memória") or lower.contains("ram") or lower == "/ram":
     let m = collectSystemMetrics()
     let response = "🧠 *Status de Memória da VPS (Nim Zero-GC Engine)*\n\n" &
-      "• *Em Uso:* `" & $m.ramUsedMb & " MB` (" & $m.ramPercent & "%)\n" &
-      "• *Livre / Disponível:* `" & $m.ramAvailableMb & " MB`\n" &
-      "• *Total Instalado:* `" & $m.ramTotalMb & " MB`\n" &
-      "• *Swap em Uso:* `" & $m.swapUsedMb & " MB / " & $m.swapTotalMb & " MB`\n" &
+      "• *RAM:* `" & m.ramSummary() & "`\n" &
+      "• *Livre / Disponível:* `" & (if m.ramValid: $m.ramAvailableMb & " MB" else: "desconhecido") & "`\n" &
+      "• *Swap em Uso:* `" & m.swapSummary() & "`\n" &
       "• *Load Average:* `" & m.load & "`\n" &
-      "• *Status:* 🟢 Normal (Nim ORC < 5MB)"
+      "• *Status da RAM:* " & (if not m.ramValid: "Desconhecido"
+        elif m.ramPercent > 92: "🔴 Acima de 92%"
+        else: "🟢 Até 92%")
     discard await h.notifier.sendMessageTo(chatId, response)
     return
 
@@ -53,7 +54,7 @@ proc handleMessage*(h: TelegramCommandHandler, chatId, text: string) {.async.} =
 
     let response = "⚡ *Status Geral da VPS & Frota (18 Bots Nim)*\n\n" &
       "🤖 *Bots Operando:* `" & $online & "/" & $results.len & " Online`\n" &
-      "🧠 *RAM VPS:* `" & $m.ramUsedMb & " MB / " & $m.ramTotalMb & " MB` (" & $m.ramPercent & "%)\n" &
+      "🧠 *RAM VPS:* `" & m.ramSummary() & "`\n" &
       "⏱️ *Uptime:* `" & m.uptime & "`\n" &
       "📊 *Load Average:* `" & m.load & "`\n" &
       "💰 *Ouro Total Consolidado:* `" & formatNumber(totalGold) & " gp`\n" &
