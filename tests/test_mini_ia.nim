@@ -47,12 +47,12 @@ suite "mini IA vps-agent":
     writeFile(log, conteudo & "linha corrompida pesos=zz\n")
     check carregarMiniIaVps(log).pesos == ia.pesos
     removeFile(log)
-  test "loop ligado: frota toda online grava log bom":
+  test "API explicita persiste rotulo fornecido pelo teste":
     let log = getTempDir() / "mini_ia_loop_vps.log"
     removeFile(log)
     var ia = carregarMiniIaVps(log)
     let m = MedidasVps(botsOffline: 0, totalBots: 16, ramPercent: 50.0)
-    discard ia.ajustar(m)  # mesmo caminho do supervisorLoop
+    discard ia.ajustar(m)  # API isolada, nao o supervisor
     ia.aprender(m, saida = 0, funcionou = true)
     check readFile(log).contains("resultado=bom")
     check carregarMiniIaVps(log).pesos == ia.pesos
