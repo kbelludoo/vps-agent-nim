@@ -38,4 +38,8 @@ sudo systemctl enable --now vps-agent
 
 Log persistente: ao aprender, a mini IA anexa uma linha legível em `mini_ia.log` (`ts=<epoch> entradas=<csv normalizado> ajuste=<saída> resultado=bom|ruim pesos=<hex ternário>`), para IA ou programador ler depois; ao abrir, ela relê o log e retoma os pesos da última linha válida, sem perder o que coletou ao reiniciar. Para zerar o aprendizado, apague o `mini_ia.log` (ausente ou corrompido = pesos iniciais, sem erro). Aprendizado ligado no loop do supervisor: cada checagem registra se a frota estava toda online, com falhas do watchdog como entrada.
 
+## Validade das métricas do host
 
+A telemetria de `/proc` mantém as chaves numéricas existentes e acrescenta `ram_valid`, `swap_valid`, `load_valid` e `uptime_valid`. Só interprete números quando a flag associada for verdadeira; zero com flag falsa é ausência de amostra, não leitura real. Uma VPS sem swap informa zero com `swap_valid: true`. Quando RAM indisponível, a interface mostra `desconhecido` e o supervisor não alimenta o ajuste ternário nem emite alerta de RAM baseado em dados inventados.
+
+Teste local: `nim c -r tests/test_system_metrics.nim` (fixtures de `/proc` e leitura real no Linux).

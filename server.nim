@@ -79,7 +79,7 @@ const DashboardHtml = """<!DOCTYPE html>
                 
                 document.getElementById('clock').innerText = new Date().toLocaleTimeString();
                 document.getElementById('val-fleet').innerText = `${data.online_bots}/${data.total_bots}`;
-                document.getElementById('val-ram').innerText = `${data.host.ram_used_mb} MB (${data.host.ram_percent}%)`;
+                document.getElementById('val-ram').innerText = data.host.ram_valid ? `${data.host.ram_used_mb} MB (${data.host.ram_percent}%)` : 'Desconhecido';
                 document.getElementById('val-load').innerText = data.host.load;
                 
                 let totalGold = 0;
